@@ -1,0 +1,26 @@
+---
+# Update policy
+security_only: true
+allow_full_upgrade: false
+
+# Optional package hotfixes
+# Example:
+# hotfix_packages:
+#   - name: openssl
+#     version: "3.0.13-0ubuntu3.5"
+hotfix_packages: []
+
+# Pre-update safety checks
+min_free_space_mb: 1024
+apt_lock_timeout: 300
+
+# Rolling update controls
+patch_serial: 1
+max_fail_percentage: 0
+
+# Reboot policy
+reboot_if_required: false
+reboot_timeout: 600
+
+# Reporting
+report_directory: reports

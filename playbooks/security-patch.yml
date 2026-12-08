@@ -1,0 +1,56 @@
+---
+- name: Safely apply Ubuntu 24.04 security updates
+  hosts: patch_targets
+  become: true
+  gather_facts: true
+
+  serial: "{{ patch_serial | default(1) }}"
+  max_fail_percentage: 0
+
+  tasks:
+    - name: Verify target is Ubuntu 24.04 Noble
+      ansible.builtin.assert:
+        that:
+          - ansible_distribution == "Ubuntu"
+          - ansible_distribution_version is version("24.04", "==")
+          - ansible_distribution_release == "noble"
+        fail_msg: >-
+          This playbook supports Ubuntu 24.04 LTS (Noble) only.
+        success_msg: "Target OS verified: Ubuntu 24.04 Noble."
+
+    - name: Check available space on root filesystem
+      ansible.builtin.assert:
+        that:
+          - >-
+            (
+              ansible_mounts
+              | selectattr("mount", "equalto", "/")
+              | map(attribute="size_available")
+              | first
+              | int
+            ) >= (min_free_space_mb | int * 1024 * 1024)
+        fail_msg: "Insufficient free space on root filesystem."
+        success_msg: "Root filesystem has sufficient free space."
+
+    - name: Check whether apt or dpkg is currently running
+      ansible.builtin.shell: |
+        if pgrep -x apt >/dev/null ||
+           pgrep -x apt-get >/dev/null ||
+           pgrep -x dpkg >/dev/null ||
+           pgrep -x unattended-upgrade >/dev/null; then
+          echo "An apt/dpkg process is active."
+          exit 1
+        fi
+      args:
+        executable: /bin/bash
+      changed_when: false
+      failed_when: false
+      register: apt_process_check
+
+    - name: Fail if apt or dpkg is running
+      ansible.builtin.assert:
+        that:
+          - apt_process_check.rc == 0
+        fail_msg: >-
+          An apt/dpkg process is active. Wait for it to finish before patching.
+        success_msg: "No active apt/dpkg process detected."

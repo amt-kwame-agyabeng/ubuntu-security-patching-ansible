@@ -1,0 +1,8 @@
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.retry
+.env
+.vault_pass
+vault-password.txt
