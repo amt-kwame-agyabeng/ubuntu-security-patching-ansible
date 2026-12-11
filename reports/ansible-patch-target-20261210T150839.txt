@@ -1,0 +1,19 @@
+Ubuntu Security Patching Report
+=================================
+Host: ansible-patch-target
+Date: 2026-12-10T15:08:39Z
+OS: Ubuntu 24.04
+Update policy: security-only
+
+Package version changes:
+[]
+
+Reboot status: pending - reboot disabled
+
+Security verification:
+Starting unattended upgrades script
+Allowed origins are: o=Ubuntu,a=noble-security
+Initial blacklist:
+Initial whitelist (not strict):
+No packages found that can be upgraded unattended and no pending auto-removals
+The list of kept packages can't be calculated in dry-run mode.

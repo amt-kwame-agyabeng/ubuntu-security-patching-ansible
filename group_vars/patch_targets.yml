@@ -2,6 +2,7 @@
 # Update policy
 security_only: true
 allow_full_upgrade: false
+security_origin: "Ubuntu:noble-security"
 
 # Optional package hotfixes
 # Example:
@@ -16,11 +17,11 @@ apt_lock_timeout: 300
 
 # Rolling update controls
 patch_serial: 1
-max_fail_percentage: 0
+
 
 # Reboot policy
 reboot_if_required: false
 reboot_timeout: 600
 
 # Reporting
-report_directory: reports
+report_directory: "{{ playbook_dir }}/../reports"
