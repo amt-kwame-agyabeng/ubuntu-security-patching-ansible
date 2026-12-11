@@ -1,6 +1,7 @@
 # Ubuntu 24.04 Security Patching with Ansible
 
 Automated, safety-first security patching for Ubuntu 24.04 LTS (Noble) systems.
+
 The playbook applies Ubuntu security updates by default, runs pre-update safety checks, supports optional package-version hotfixes, controls reboots, verifies the system after patching, and generates a timestamped report for every run.
 
 ---
@@ -544,18 +545,39 @@ Free sufficient space before retrying the playbook.
 
 ## 16. Evidence
 
-The `screenshots/` directory contains eight screenshots documenting the project:
+The `screenshots/` directory contains the evidence for each stage of the project.
 
-| Screenshot | Evidence |
-|---|---|
-| `01-vm-running.png` | Ubuntu target VM running |
-| `02-pending-updates.png` | Pending package updates before patching |
-| `03-ansible-ping-success.png` | Successful Ansible connectivity |
-| `04-ansible-sudo-verification.png` | Privilege escalation verification |
-| `05-successful-patching-run.png` | Successful patching execution |
-| `06-patching-report.png` | Generated patching report |
-| `07-apt-lock-timeout.png` | APT lock timeout failure handling |
-| `08-reboot-disabled.png` | Reboot correctly skipped when disabled |
+### Ubuntu Target VM Running
+
+![Ubuntu Target VM Running](screenshots/01-vm-running.png)
+
+### Pending Package Updates Before Patching
+
+![Pending Package Updates Before Patching](screenshots/02-pending-updates.png)
+
+### Ansible Connectivity
+
+![Ansible Connectivity](screenshots/03-ansible-ping-success.png)
+
+### Privilege Escalation Verification
+
+![Privilege Escalation Verification](screenshots/04-ansible-sudo-verification.png)
+
+### Successful Patching Run
+
+![Successful Patching Run](screenshots/05-successful-patching-run.png)
+
+### Generated Patching Report
+
+![Generated Patching Report](screenshots/06-patching-report.png)
+
+### APT Lock Timeout Handling
+
+![APT Lock Timeout Handling](screenshots/07-apt-lock-timeout.png)
+
+### Reboot Skipped When Disabled
+
+![Reboot Skipped When Disabled](screenshots/08-reboot-disabled.png)
 
 ---
 
