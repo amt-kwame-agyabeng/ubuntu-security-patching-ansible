@@ -1,0 +1,38 @@
+---
+
+name: Ansible Validation
+
+'on':
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  lint:
+    name: YAML and Ansible Lint
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install pinned dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run yamllint
+        run: |
+          yamllint playbooks/security-patch.yml group_vars/patch_targets.yml
+
+      - name: Run ansible-lint
+        run: |
+          ansible-lint playbooks/security-patch.yml
