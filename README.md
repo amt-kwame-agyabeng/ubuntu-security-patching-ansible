@@ -46,6 +46,9 @@ This project was developed and tested using:
 
 ```text
 ubuntu-security-patching-ansible/
+├── .github/
+│   └── workflows/
+│       └── ansible-lint.yml
 ├── ansible.cfg
 ├── group_vars/
 │   └── patch_targets.yml
@@ -55,6 +58,10 @@ ubuntu-security-patching-ansible/
 │   └── security-patch.yml
 ├── reports/
 │   └── timestamped patch reports
+├── evidence/
+│   ├── check-mode-diff.txt
+│   ├── hotfix-test.txt
+│   └── reboot-enabled-test.txt
 ├── screenshots/
 │   ├── 01-vm-running.png
 │   ├── 02-pending-updates.png
@@ -66,6 +73,8 @@ ubuntu-security-patching-ansible/
 │   └── 08-reboot-disabled.png
 ├── requirements.txt
 └── README.md
+
+
 ```
 
 ---
@@ -404,6 +413,9 @@ The project was validated successfully with:
 - [x] APT lock timeout failure test
 - [x] Reboot-disabled test
 - [x] Post-patching `apt-get check`
+- [x] Ansible check mode (`--check --diff`)
+- [x] Exact-version hotfix functional test
+- [ ] Reboot-enabled test (reboot initiated; automatic reconnection timed out due to Multipass IP change)
 
 ### APT lock timeout test
 
@@ -447,6 +459,33 @@ ansible -i inventory/hosts.ini patch_targets -b -m file \
 ```
 
 The marker's absence was verified after the test. Supporting evidence is in the `screenshots/` directory.
+
+---
+
+### Reboot-enabled test
+
+A controlled reboot test was performed by creating a temporary `/var/run/reboot-required` marker and running the playbook with `reboot_if_required=true`.
+
+```bash
+ansible-playbook -i inventory/hosts.ini playbooks/security-patch.yml \
+  -e reboot_if_required=true
+```
+
+**Observed results:**
+
+- Ansible detected the reboot-required marker.
+- The reboot task initiated a reboot successfully (`rebooted: true`).
+- The reboot module timed out while checking the target's new boot time after 600 seconds.
+- The Multipass VM restarted and received a new IP address (`172.20.26.193` instead of `172.20.21.97`).
+- The Windows port-forwarding rule still pointed to the old IP, preventing Ansible from reconnecting automatically.
+- The port-forwarding rule was updated to the new IP.
+- SSH and Ansible connectivity were subsequently restored, and the target responded successfully to an Ansible ping.
+
+**Result:** The reboot was initiated and the VM recovered, but the complete automated reboot-and-reconnection workflow did not pass. This is a limitation of the current Multipass/Windows networking setup, not evidence of a successful end-to-end reboot test.
+
+The test used a simulated reboot-required marker; it did not represent a reboot triggered by an actual kernel update.
+
+Supporting execution output is stored in `evidence/reboot-enabled-test.txt`.
 
 ---
 
@@ -578,6 +617,14 @@ The `screenshots/` directory contains the evidence for each stage of the project
 ### Reboot Skipped When Disabled
 
 ![Reboot Skipped When Disabled](screenshots/08-reboot-disabled.png)
+
+### Automated Test Logs
+
+The `evidence/` directory contains command output from additional validation tests:
+
+- `check-mode-diff.txt` — Ansible check-mode and diff execution.
+- `hotfix-test.txt` — Exact-version hotfix functional test.
+- `reboot-enabled-test.txt` — Reboot-enabled test, including the reconnection timeout and recovery details.
 
 ---
 
